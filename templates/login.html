@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2563EB">
+    <meta name="description" content="School Management System - Login Portal">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Login - School Management System</title>
+    
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="js/utils.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .fade-in { animation: fadeIn 0.6s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-press { transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1); }
+        .btn-press:active { transform: scale(0.97); }
+
+        @media (max-width: 767px) {
+            body { overflow-y: auto; height: auto; }
+        }
+        @media (min-width: 768px) {
+            body { overflow: hidden; height: 100vh; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-white font-sans flex flex-col md:flex-row">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2 max-w-sm pointer-events-none">
+        <!-- Toasts will be injected here -->
+    </div>
+
+    <!-- LEFT HERO (Desktop only, SAS theme) -->
+    <div class="hidden md:flex w-1/2 bg-brand-900 relative items-center justify-center overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80"
+             class="absolute inset-0 w-full h-full object-cover opacity-40">
+        <div class="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-900/40 to-transparent"></div>
+
+        <div class="relative z-10 text-center px-10 fade-in">
+            <div class="w-20 h-20 bg-white/10 backdrop-blur-md rounded-2xl mx-auto flex items-center justify-center border border-white/20 mb-6 shadow-2xl">
+                <i class="fas fa-school text-white text-3xl"></i>
+            </div>
+            <h2 class="text-4xl font-black text-white mb-2">School Management</h2>
+            <p class="text-blue-100 text-lg max-w-md mx-auto">
+                Secure portal access for platform owners, school admins, teachers, parents & students.
+            </p>
+        </div>
+    </div>
+
+    <!-- RIGHT SECTION -->
+    <div class="w-full md:w-1/2 flex flex-col justify-center items-center bg-white relative">
+
+        <!-- Mobile Header Image -->
+        <div class="md:hidden w-full h-40 relative overflow-hidden shrink-0">
+            <img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80"
+                 class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-white via-transparent to-brand-900/50"></div>
+            <div class="absolute top-6 left-6 flex items-center gap-2">
+                <div class="w-9 h-9 rounded-xl bg-white/95 p-2 shadow flex items-center justify-center">
+                    <i class="fas fa-school text-brand-700"></i>
+                </div>
+                <span class="font-black text-white drop-shadow-md uppercase tracking-wider text-sm">SAS Portal</span>
+            </div>
+        </div>
+
+        <!-- Main Login Card -->
+        <div class="w-full max-w-md p-8 fade-in">
+
+            <!-- Title -->
+            <div class="mb-6 text-center md:text-left">
+                <h1 class="text-3xl font-black text-slate-900 mb-2" id="roleTitle">School Management</h1>
+                <p class="text-slate-500" id="roleSubtitle">Select your role to continue</p>
+            </div>
+
+            <form id="loginForm" class="space-y-5" novalidate>
+
+                <!-- Role Selection -->
+                <div>
+                    <label for="userRole" class="block text-sm font-black text-slate-700 mb-1.5">
+                        <i class="fas fa-user-tag mr-2 text-brand-600" id="roleLabelIcon"></i>User Role
+                    </label>
+
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <select id="userRole" name="userRole" required onchange="updateLoginForm()"
+                            class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-black focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition text-slate-800">
+                            <option value="">-- Select Role --</option>
+                            <option value="super-admin">Super Admin (Platform Owner)</option>
+                            <option value="school-admin">School Admin (Principal/Management)</option>
+                            <option value="teacher">Teacher (Staff)</option>
+                            <option value="parent-student">Parent/Student</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Email Field (for Super Admin) -->
+                <div id="emailField" class="hidden">
+                    <label for="email" class="block text-sm font-black text-slate-700 mb-1.5">
+                        <i class="fas fa-envelope mr-2 text-brand-600" id="emailIcon"></i>Email Address
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i class="fas fa-at"></i>
+                        </div>
+                        <input type="email" id="email" name="email" autocomplete="email"
+                            class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition text-slate-800 font-black"
+                            placeholder="admin@platform.com">
+                    </div>
+                </div>
+
+                <!-- Phone Field (for other roles) -->
+                <div id="phoneField" class="hidden">
+                    <label for="phone" class="block text-sm font-black text-slate-700 mb-1.5">
+                        <i class="fas fa-phone mr-2 text-brand-600" id="phoneIcon"></i>Phone Number
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i class="fas fa-mobile-screen"></i>
+                        </div>
+                        <input type="tel" id="phone" name="phone" autocomplete="tel"
+                            class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition text-slate-800 font-black"
+                            placeholder="+91 9876543210">
+                    </div>
+                </div>
+
+                <!-- OTP/Password Field -->
+                <div id="otpPasswordField" class="hidden">
+                    <label for="otpPassword" class="block text-sm font-black text-slate-700 mb-1.5">
+                        <i class="fas fa-key mr-2 text-brand-600" id="otpIcon"></i>
+                        <span id="otpLabel">OTP / Password</span>
+                    </label>
+                    <div class="flex gap-2">
+                        <div class="relative flex-1">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i class="fas fa-shield-halved"></i>
+                            </div>
+                            <input type="text" id="otpPassword" name="otpPassword" autocomplete="one-time-code"
+                                class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition text-slate-800 font-black"
+                                placeholder="Enter OTP or Password">
+                        </div>
+
+                        <button type="button" onclick="handleSendOTP()" id="otpButton"
+                            class="px-6 py-3 rounded-xl transition-all whitespace-nowrap hidden btn-press font-black text-sm bg-brand-600 hover:bg-brand-700 text-white shadow-lg shadow-brand-200">
+                            <i class="fas fa-paper-plane mr-1"></i>Send OTP
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Password Field (for Super Admin) -->
+                <div id="passwordField" class="hidden">
+                    <label for="password" class="block text-sm font-black text-slate-700 mb-1.5">
+                        <i class="fas fa-lock mr-2 text-brand-600" id="passwordIcon"></i>Password
+                    </label>
+
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <input type="password" id="password" name="password" autocomplete="current-password"
+                            class="w-full pl-10 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition text-slate-800 font-black"
+                            placeholder="Enter your password">
+                        <button type="button" onclick="togglePassword()"
+                            class="absolute right-3 top-1/2 transform -translate-y-1/2 text-slate-500 hover:text-slate-700 focus:outline-none"
+                            aria-label="Toggle password visibility">
+                            <i class="fas fa-eye" id="toggleIcon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember Me & Forgot Password -->
+                <div class="flex items-center justify-between text-sm">
+                    <label class="flex items-center text-slate-600 cursor-pointer">
+                        <input type="checkbox" id="rememberMe"
+                            class="w-4 h-4 text-brand-600 border-slate-300 rounded focus:ring-brand-500">
+                        <span class="ml-2 font-black">Remember me</span>
+                    </label>
+                    <a href="#" class="font-black text-brand-600 hover:text-brand-700 hover:underline">Forgot password?</a>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="submitButton"
+                    class="w-full bg-brand-600 hover:bg-brand-700 text-white font-black py-3.5 rounded-xl shadow-lg shadow-brand-200 transition transform active:scale-95 flex items-center justify-center btn-press disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="fas fa-sign-in-alt mr-2"></i><span id="submitText">Sign In</span>
+                </button>
+
+            </form>
+
+            <!-- Footer Links -->
+            <div class="mt-6 space-y-3 text-center">
+                <a href="index.html" class="block text-sm text-slate-500 hover:text-brand-600 transition-colors">
+                    <i class="fas fa-arrow-left mr-1"></i>Back to Home
+                </a>
+            </div>
+        </div>
+
+        <div class="mt-4 pb-8 md:absolute md:bottom-6 text-xs text-slate-400 text-center w-full px-4">
+            © 2026 School Management System.
+        </div>
+    </div>
+
+    <script>
+        'use strict';
+
+        // Role configurations
+        const roleConfig = {
+            'super-admin': {
+                icon: 'fa-crown',
+                bgColor: 'from-indigo-600 to-indigo-700',
+                iconColor: 'text-indigo-600',
+                title: 'Super Admin',
+                subtitle: 'Platform Owner Access',
+                fields: ['email', 'password'],
+                redirect: 'super-admin/dashboard.html'
+            },
+            'school-admin': {
+                icon: 'fa-user-tie',
+                bgColor: 'from-green-600 to-green-700',
+                iconColor: 'text-green-600',
+                title: 'School Admin',
+                subtitle: 'Principal / Management Access',
+                fields: ['phone', 'otp'],
+                redirect: 'school-admin/dashboard.html'
+            },
+            'teacher': {
+                icon: 'fa-chalkboard-teacher',
+                bgColor: 'from-purple-600 to-purple-700',
+                iconColor: 'text-purple-600',
+                title: 'Teacher Portal',
+                subtitle: 'Staff Access',
+                fields: ['phone', 'otp'],
+                redirect: 'teacher/dashboard.html'
+            },
+            'parent-student': {
+                icon: 'fa-user-friends',
+                bgColor: 'from-orange-600 to-orange-700',
+                iconColor: 'text-orange-600',
+                title: 'Parent Portal',
+                subtitle: 'Access your child\'s information',
+                fields: ['phone', 'otp'],
+                redirect: '/parents-dashboard/'
+            }
+        };
+
+        let currentRole = null;
+
+        /**
+         * Show toast notification
+         */
+        function showToast(message, type = 'info', duration = 4000) {
+            const icons = {
+                success: 'check-circle',
+                error: 'exclamation-circle',
+                warning: 'exclamation-triangle',
+                info: 'info-circle'
+            };
+
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500',
+                info: 'bg-brand-600'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `flex items-center gap-3 ${colors[type]} text-white px-4 py-3 rounded-xl shadow-lg transform translate-x-full transition-transform duration-300 pointer-events-auto fade-in`;
+            toast.innerHTML = `
+                <i class="fas fa-${icons[type]}"></i>
+                <span class="text-sm font-black flex-1">${escapeHtml(message)}</span>
+                <button onclick="this.parentElement.remove()" class="hover:opacity-80 transition-opacity">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+
+            const container = document.getElementById('toast-container');
+            container.appendChild(toast);
+            
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-x-full');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * Update login form based on selected role
+         */
+        function updateLoginForm() {
+            const role = document.getElementById('userRole').value;
+            currentRole = role;
+            
+            if (!role) {
+                resetForm();
+                return;
+            }
+
+            const config = roleConfig[role];
+            if (!config) {
+                showToast('Invalid role selected', 'error');
+                return;
+            }
+
+            const roleTitle = document.getElementById('roleTitle');
+            const roleSubtitle = document.getElementById('roleSubtitle');
+            const submitButton = document.getElementById('submitButton');
+
+            // Update title and subtitle
+            roleTitle.textContent = config.title;
+            roleSubtitle.textContent = config.subtitle;
+
+            // Button stays SAS theme (do NOT gradient-switch)
+            submitButton.className = 'w-full bg-brand-600 hover:bg-brand-700 text-white font-black py-3.5 rounded-xl shadow-lg shadow-brand-200 transition transform active:scale-95 flex items-center justify-center btn-press disabled:opacity-50 disabled:cursor-not-allowed';
+
+            // Hide all fields first
+            document.getElementById('emailField').classList.add('hidden');
+            document.getElementById('phoneField').classList.add('hidden');
+            document.getElementById('otpPasswordField').classList.add('hidden');
+            document.getElementById('passwordField').classList.add('hidden');
+            document.getElementById('otpButton').classList.add('hidden');
+
+            // Show required fields based on role
+            if (config.fields.includes('email')) {
+                const emailField = document.getElementById('emailField');
+                emailField.classList.remove('hidden');
+                document.getElementById('email').required = true;
+            } else {
+                document.getElementById('email').required = false;
+            }
+
+            if (config.fields.includes('phone')) {
+                const phoneField = document.getElementById('phoneField');
+                phoneField.classList.remove('hidden');
+                document.getElementById('phone').required = true;
+            } else {
+                document.getElementById('phone').required = false;
+            }
+
+            if (config.fields.includes('otp')) {
+                const otpField = document.getElementById('otpPasswordField');
+                otpField.classList.remove('hidden');
+                const otpButton = document.getElementById('otpButton');
+                otpButton.classList.remove('hidden');
+                otpButton.className = `px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl transition-all whitespace-nowrap btn-press font-black text-sm shadow-lg shadow-brand-200`;
+                document.getElementById('otpPassword').required = true;
+            } else {
+                document.getElementById('otpPassword').required = false;
+            }
+
+            if (config.fields.includes('password')) {
+                const passwordField = document.getElementById('passwordField');
+                passwordField.classList.remove('hidden');
+                document.getElementById('password').required = true;
+            } else {
+                document.getElementById('password').required = false;
+            }
+
+            // Keep icons SAS theme color
+            const icons = ['emailIcon', 'phoneIcon', 'otpIcon', 'passwordIcon', 'roleLabelIcon'];
+            icons.forEach(iconId => {
+                const icon = document.getElementById(iconId);
+                if (icon) {
+                    const baseClasses = icon.className.split(' ').filter(cls => !cls.startsWith('text-'));
+                    icon.className = baseClasses.join(' ') + ' text-brand-600';
+                }
+            });
+        }
+
+        /**
+         * Reset form to initial state
+         */
+        function resetForm() {
+            const roleTitle = document.getElementById('roleTitle');
+            const roleSubtitle = document.getElementById('roleSubtitle');
+            const submitButton = document.getElementById('submitButton');
+            
+            roleTitle.textContent = 'School Management';
+            roleSubtitle.textContent = 'Select your role to continue';
+            submitButton.className = 'w-full bg-brand-600 hover:bg-brand-700 text-white font-black py-3.5 rounded-xl shadow-lg shadow-brand-200 transition transform active:scale-95 flex items-center justify-center btn-press disabled:opacity-50 disabled:cursor-not-allowed';
+            
+            // Reset icon colors
+            const icons = ['emailIcon', 'phoneIcon', 'otpIcon', 'passwordIcon', 'roleLabelIcon'];
+            icons.forEach(iconId => {
+                const icon = document.getElementById(iconId);
+                if (icon) {
+                    const baseClasses = icon.className.split(' ').filter(cls => !cls.startsWith('text-'));
+                    icon.className = baseClasses.join(' ') + ' text-brand-600';
+                }
+            });
+            
+            // Hide all fields
+            document.getElementById('emailField').classList.add('hidden');
+            document.getElementById('phoneField').classList.add('hidden');
+            document.getElementById('otpPasswordField').classList.add('hidden');
+            document.getElementById('passwordField').classList.add('hidden');
+            document.getElementById('otpButton').classList.add('hidden');
+
+            // Clear field errors
+            ['email', 'phone', 'otpPassword', 'password'].forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (field) {
+                    if (typeof FormValidator !== 'undefined') {
+                        FormValidator.clearFieldError(field);
+                    }
+                    field.value = '';
+                }
+            });
+        }
+
+        /**
+         * Toggle password visibility
+         */
+        function togglePassword() {
+            const password = document.getElementById('password');
+            const icon = document.getElementById('toggleIcon');
+            if (password.type === 'password') {
+                password.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                password.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        /**
+         * Handle OTP sending
+         */
+        async function handleSendOTP() {
+            const phoneInput = document.getElementById('phone');
+            const phone = phoneInput.value.trim();
+
+            if (!phone) {
+                showToast('Please enter your phone number first', 'warning');
+                phoneInput.focus();
+                return;
+            }
+
+            const otpButton = document.getElementById('otpButton');
+            const originalText = otpButton.innerHTML;
+            otpButton.disabled = true;
+            otpButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Sending...';
+
+            try {
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                showToast(`OTP sent to ${phone}`, 'success');
+            } catch (error) {
+                showToast('Failed to send OTP. Please try again.', 'error');
+            } finally {
+                otpButton.disabled = false;
+                otpButton.innerHTML = originalText;
+            }
+        }
+
+        /**
+         * Handle form submission
+         */
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const role = document.getElementById('userRole').value;
+            
+            if (!role) {
+                showToast('Please select a user role', 'warning');
+                document.getElementById('userRole').focus();
+                return;
+            }
+
+            const config = roleConfig[role];
+            if (!config) {
+                showToast('Invalid role selected', 'error');
+                return;
+            }
+
+            // Validate all required fields
+            let isValid = true;
+
+            if (config.fields.includes('email')) {
+                const emailInput = document.getElementById('email');
+                if (!emailInput.value.trim()) {
+                    isValid = false;
+                    showToast('Please enter your email address', 'warning');
+                } else if (typeof FormValidator !== 'undefined' && !FormValidator.validateField(emailInput, 'email')) {
+                    isValid = false;
+                }
+            }
+
+            if (config.fields.includes('phone')) {
+                const phoneInput = document.getElementById('phone');
+                if (!phoneInput.value.trim()) {
+                    isValid = false;
+                    showToast('Please enter your phone number', 'warning');
+                } else if (typeof FormValidator !== 'undefined' && !FormValidator.validateField(phoneInput, 'phone')) {
+                    isValid = false;
+                }
+            }
+
+            if (config.fields.includes('password')) {
+                const passwordInput = document.getElementById('password');
+                if (!passwordInput.value) {
+                    isValid = false;
+                    showToast('Please enter your password', 'warning');
+                }
+            }
+
+            if (config.fields.includes('otp')) {
+                const otpInput = document.getElementById('otpPassword');
+                if (!otpInput.value.trim()) {
+                    isValid = false;
+                    showToast('Please enter OTP or Password', 'warning');
+                }
+            }
+
+            if (!isValid) {
+                return;
+            }
+
+            // Collect credentials
+            const credentials = {};
+            if (config.fields.includes('email')) {
+                credentials.email = document.getElementById('email').value.trim();
+            }
+            if (config.fields.includes('phone')) {
+                credentials.phone = document.getElementById('phone').value.trim();
+            }
+            // Set password from either password field or OTP field (they're mutually exclusive in roleConfig)
+            if (config.fields.includes('password')) {
+                credentials.password = document.getElementById('password').value;
+            } else if (config.fields.includes('otp')) {
+                credentials.password = document.getElementById('otpPassword').value.trim();
+            }
+
+            // Show loading state
+            const submitButton = document.getElementById('submitButton');
+            const submitText = document.getElementById('submitText');
+            const originalText = submitText.textContent;
+            submitButton.disabled = true;
+            submitText.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Signing in...';
+
+            try {
+                // Attempt login
+                let response;
+                if (typeof ApiService !== 'undefined') {
+                    response = await ApiService.login(role, credentials);
+                } else {
+                    // Fallback validation with proper user data structure
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    const validCredentials = {
+                        'super-admin': { email: 'admin@platform.com', password: 'admin123' },
+                        'school-admin': { phone: '+91 9876543210', password: '123456' },
+                        'teacher': { phone: '+91 9876543211', password: 'teacher123' },
+                        'parent-student': { phone: '+91 9876543212', password: 'parent123' }
+                    };
+                    
+                    const creds = validCredentials[role];
+                    if (!creds) {
+                        throw new Error('Invalid role selected');
+                    }
+                    
+                    let valid = false;
+                    if (role === 'super-admin') {
+                        valid = credentials.email && 
+                                credentials.email.toLowerCase().trim() === creds.email.toLowerCase() && 
+                                credentials.password === creds.password;
+                    } else {
+                        const normalizePhone = (phone) => {
+                            if (!phone) return '';
+                            let normalized = phone.replace(/[\s\-\(\)]/g, '');
+                            normalized = normalized.replace(/^\+91/, '').replace(/^91/, '');
+                            normalized = normalized.replace(/^0/, '');
+                            return normalized;
+                        };
+                        const enteredPhone = normalizePhone(credentials.phone);
+                        const validPhone = normalizePhone(creds.phone);
+                        valid = enteredPhone === validPhone && credentials.password === creds.password;
+                        
+                        if (!valid && enteredPhone.length >= 10) {
+                            const last10Entered = enteredPhone.slice(-10);
+                            const last10Valid = validPhone.slice(-10);
+                            valid = last10Entered === last10Valid && credentials.password === creds.password;
+                        }
+                    }
+                    
+                    if (!valid) {
+                        throw new Error('Invalid credentials. Please check your email/phone and password.');
+                    }
+                    
+                    const userData = {
+                        'super-admin': {
+                            id: 'SA001',
+                            name: 'Super Admin',
+                            email: credentials.email || 'admin@platform.com'
+                        },
+                        'school-admin': {
+                            id: 'SCHADM001',
+                            name: 'Principal John Doe',
+                            phone: credentials.phone || '+91 9876543210',
+                            school: 'Greenwood High School'
+                        },
+                        'teacher': {
+                            id: 'T001',
+                            name: 'Mrs. Priya Singh',
+                            phone: credentials.phone || '+91 9876543211',
+                            classes: ['Class 8B', 'Class 5A']
+                        },
+                        'parent-student': {
+                            id: 'P001',
+                            name: 'Mr. Ramesh Sharma',
+                            phone: credentials.phone || '+91 9876543212',
+                            student: {
+                                id: 'S001',
+                                name: 'Rahul Sharma',
+                                class: 'Class 5A'
+                            }
+                        }
+                    };
+                    
+                    response = { 
+                        success: true, 
+                        user: userData[role],
+                        token: 'mock_jwt_token_' + Date.now()
+                    };
+                }
+                
+                if (!response || !response.success || !response.user) {
+                    throw new Error('Login failed. Please try again.');
+                }
+                
+                if (typeof SessionManager !== 'undefined') {
+                    SessionManager.setSession(role, response.user);
+                } else {
+                    const session = {
+                        role: role,
+                        userData: response.user,
+                        loginTime: new Date().toISOString(),
+                        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+                    };
+                    localStorage.setItem('userSession', JSON.stringify(session));
+                    localStorage.setItem('isAuthenticated', 'true');
+                }
+                
+                const rememberMe = document.getElementById('rememberMe').checked;
+                if (rememberMe) {
+                    localStorage.setItem('rememberMe', 'true');
+                } else {
+                    localStorage.removeItem('rememberMe');
+                }
+
+                showToast('Login successful! Redirecting...', 'success');
+                
+                setTimeout(() => {
+                    window.location.href = config.redirect;
+                }, 500);
+
+            } catch (error) {
+                submitButton.disabled = false;
+                submitText.textContent = originalText;
+                const errorMessage = error.message || 'Invalid credentials. Please try again.';
+                showToast(errorMessage, 'error');
+                
+                if (config.fields.includes('password')) {
+                    document.getElementById('password').value = '';
+                }
+                if (config.fields.includes('otp')) {
+                    document.getElementById('otpPassword').value = '';
+                }
+            }
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            let session;
+            if (typeof SessionManager !== 'undefined') {
+                session = SessionManager.getSession();
+            } else {
+                const sessionStr = localStorage.getItem('userSession');
+                try {
+                    session = sessionStr ? JSON.parse(sessionStr) : null;
+                } catch (e) {
+                    session = null;
+                }
+            }
+            
+            if (session && session.role) {
+                setTimeout(() => {
+                    showToast('You can log in as a different user or continue to your dashboard', 'info', 5000);
+                }, 1000);
+            }
+        });
+    </script>
+    <script src="js/theme-manager.js"></script>
+</body>
+</html>
